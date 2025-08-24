@@ -1,0 +1,101 @@
+{% extends 'etude_et_conseils/base.html.twig' %}
+
+{% block title %}Études et Conseils{% endblock %}
+
+
+{% block body %}
+ <div class="container mt-4">
+        <h1>Études et Conseils</h1>
+        
+        {% for flash_message in app.flashes('success') %}
+            <div class="alert alert-success">
+                {{ flash_message }}
+            </div>
+        {% endfor %}
+
+        {% for flash_message in app.flashes('error') %}
+            <div class="alert alert-danger">
+                {{ flash_message }}
+            </div>
+        {% endfor %}
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <a href="{{ path('app_etudeconseilscreate') }}" class="btn btn-primary">
+                <i class="fas fa-plus"></i> Ajouter une étude
+            </a>
+        </div>
+    <div class="row">
+        {% for etude in etudes %}
+            <div class="col-md-4 mb-4">
+                <div class="card h-100">
+                    {% if etude.image %}
+                        <img src="{{ asset('uploads/etudes/' ~ etude.image) }}" 
+                             class="card-img-top" 
+                             alt="{{ etude.nom }}">
+                    {% endif %}
+                    <div class="card-body">
+                        <h5 class="card-title">{{ etude.nom }}</h5>
+                        <p class="card-text">
+                            <small class="text-muted">
+                                <i class="fas fa-tasks"></i> Nombre d'étapes: {{ etude.nombreEtapes }}
+                            </small>
+                        </p>
+                        <div class="mt-3">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h6 class="card-subtitle mb-0 text-muted">Étapes</h6>
+                                <a href="{{ path('app_etapecreate', {'etudeId': etude.id}) }}" class="btn btn-sm btn-success">
+                                    <i class="fas fa-plus"></i>
+                                </a>
+                            </div>
+                            <div class="list-group mb-3">
+                                {% for etape in etude.etapes %}
+                                    <div class="list-group-item">
+                                        <div class="d-flex w-100 justify-content-between">
+                                            <h6 class="mb-1">Étape {{ etape.num }}</h6>
+                                            <small class="text-muted">Numéro {{ etape.num }}</small>
+                                        </div>
+                                        <p class="mb-1">{{ etape.description }}</p>
+                                    </div>
+                                {% endfor %}
+                                {% if etude.etapes|length == 0 %}
+                                    <div class="list-group-item">
+                                        <div class="alert alert-info mb-0">
+                                            Aucune étape n'a été ajoutée
+                                        </div>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="mt-3">
+                            <div class="btn-group">
+                                <a href="{{ path('app_etudeconseilsshow', {'id': etude.id}) }}" 
+                                   class="btn btn-sm btn-info">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                                <a href="{{ path('app_etudeconseilsmodify', {'id': etude.id}) }}" 
+                                   class="btn btn-sm btn-warning">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <form action="{{ path('app_etudeconseilsdelete', {'id': etude.id}) }}" 
+                                      method="post" 
+                                      class="d-inline">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ etude.id) }}">
+                                    <button type="submit" class="btn btn-sm btn-danger" 
+                                            onclick="return confirm('Êtes-vous sûr de vouloir supprimer cette étude et toutes ses étapes ?')">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% else %}
+            <div class="col-12">
+                <div class="alert alert-info">
+                    Aucune étude trouvée
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% endblock %}

@@ -1,0 +1,69 @@
+{% extends 'etude_et_conseils/base.html.twig' %}
+
+{% block content %}
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Informations générales</h5>
+                    <p class="card-text">
+                        <strong>Nom:</strong> {{ etude.nom }}
+                    </p>
+                </div>
+            </div>
+
+            {% if etude.image %}
+            <div class="card mt-4">
+                <div class="card-body">
+                    <h5 class="card-title">Image</h5>
+                    <img src="{{ asset('uploads/etudes/' ~ etude.image) }}" 
+                         alt="{{ etude.nom }}" 
+                         class="img-fluid rounded">
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="card mt-4">
+                <div class="card-body">
+                    <h5 class="card-title">Étapes ({{ etude.etapes|length }})</h5>
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <a href="{{ path('app_etapecreate', {'etudeId': etude.id}) }}" class="btn btn-primary btn-sm">
+                            <i class="fas fa-plus"></i> Ajouter une étape
+                        </a>
+                    </div>
+                    {% if etude.etapes|length > 0 %}
+                        <div class="list-group">
+                            {% for etape in etude.etapes %}
+                                <div class="list-group-item">
+                                    <div class="d-flex w-100 justify-content-between">
+                                        <h6 class="mb-1">Étape {{ etape.num }} - {{ etape.nom }}</h6>
+                                    </div>
+                                    <p class="mb-1">{{ etape.description }}</p>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="text-muted">Aucune étape n'a été définie pour cette étude.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Actions</h5>
+                    <div class="d-flex flex-column gap-2">
+                        <a href="{{ path('app_etudeconseilsmodify', {'id': etude.id}) }}" 
+                           class="btn btn-warning">
+                            <i class="fas fa-edit"></i> Modifier
+                        </a>
+                        <a href="{{ path('app_etudeconseils') }}" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left"></i> Retour
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

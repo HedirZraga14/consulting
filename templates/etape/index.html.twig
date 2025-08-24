@@ -1,0 +1,81 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Liste des étapes{% endblock %}
+
+{% block body %}
+    <div class="container-fluid py-4">
+        <div class="row">
+            <div class="col-12">
+                <div class="card shadow mb-4">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">
+                            <i class="fas fa-list me-2 text-primary"></i>
+                            Liste des étapes
+                        </h5>
+                        {% if app.request.get('id') %}
+                            <a href="{{ path('app_etapecreate', {'etudeId': app.request.get('id')}) }}" class="btn btn-primary btn-sm">
+                                <i class="fas fa-plus me-1"></i> Nouvelle étape
+                            </a>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="card-body">
+                        {% if etapes is empty %}
+                            <div class="alert alert-info">
+                                <i class="fas fa-info-circle me-2"></i>
+                                Aucune étape n'est actuellement enregistrée.
+                            </div>
+                        {% else %}
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Numéro</th>
+                                            <th>Nom</th>
+                                            <th>Description</th>
+                                            <th>Étude</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for etape in etapes %}
+                                            <tr>
+                                                <td>{{ etape.num }}</td>
+                                                <td>{{ etape.nom }}</td>
+                                                <td>{{ etape.description|length > 50 ? etape.description|slice(0, 47) ~ '...' : etape.description }}</td>
+                                                <td>
+                                                    {% if etape.etudeEtConseils %}
+                                                        {{ etape.etudeEtConseils.nom }}
+                                                    {% else %}
+                                                        <span class="text-muted">Non associée</span>
+                                                    {% endif %}
+                                                </td>
+                                                <td>
+                                                    <div class="btn-group">
+                                                        <a href="{{ path('app_etapemodify', {'id': etape.id}) }}" 
+                                                           class="btn btn-sm btn-warning">
+                                                            <i class="fas fa-edit"></i>
+                                                        </a>
+                                                        <form action="{{ path('app_etapedelete', {'id': etape.id}) }}" 
+                                                              method="post" 
+                                                              class="d-inline">
+                                                            <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ etape.id) }}">
+                                                            <button type="submit" class="btn btn-sm btn-danger" 
+                                                                    onclick="return confirm('Êtes-vous sûr de vouloir supprimer cette étape ?')">
+                                                                <i class="fas fa-trash"></i>
+                                                            </button>
+                                                        </form>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

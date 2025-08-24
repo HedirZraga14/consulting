@@ -1,0 +1,9 @@
+{% macro uuid_to_string(value) %}
+    {% if value is not null %}
+        {% if value.__toString is defined %}
+            {{ value.__toString() }}
+        {% else %}
+            {{ value }}
+        {% endif %}
+    {% endif %}
+{% endmacro %}
